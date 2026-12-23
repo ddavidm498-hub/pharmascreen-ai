@@ -38,3 +38,4 @@ if not filtered.empty:
     row = filtered[filtered["compound_id"] == selected_id].iloc[0]
     st.subheader(f"Profile: {row['compound_id']} ({row['name'] or 'Unnamed'})")
     st.json(row.to_dict())
+
