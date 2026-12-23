@@ -1,0 +1,10 @@
+﻿.venv/
+__pycache__/
+*.pyc
+*.sqlite
+*.db
+data/raw/*
+!data/raw/.gitkeep
+models/*.joblib
+models/*.pkl
+.pytest_cache/
