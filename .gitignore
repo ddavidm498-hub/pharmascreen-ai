@@ -8,3 +8,5 @@ data/raw/*
 models/*.joblib
 models/*.pkl
 .pytest_cache/
+
+reports/
