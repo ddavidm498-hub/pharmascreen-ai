@@ -24,9 +24,9 @@ return SourceRecord(
 )
 
 def fetch_pubchem_by_name(name: str, timeout: int = 20) -> SourceRecord:
-encoded = urllib.parse.quote(name.strip())
-uri = f"{BASE}/compound/name/{encoded}/cids/JSON"
-req = urllib.request.Request(uri, headers={"User-Agent": "PharmaScreenAI/1.0"})
-with urllib.request.urlopen(req, timeout=timeout) as resp:
+    encoded = urllib.parse.quote(name.strip())
+    uri = f"{BASE}/compound/name/{encoded}/cids/JSON"
+    req = urllib.request.Request(uri, headers={"User-Agent": "PharmaScreenAI/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
     cids = json.loads(resp.read().decode("utf-8"))["IdentifierList"]["CID"]
-return fetch_pubchem_by_cid(int(cids[0]), timeout=timeout)
+    return fetch_pubchem_by_cid(int(cids[0]), timeout=timeout)
