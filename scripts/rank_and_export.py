@@ -44,3 +44,37 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+def partition_records_for_report(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Split compound rows into valid ranked candidates and excluded/invalid SMILES."""
+    valid_rows: list[dict] = []
+    invalid_rows: list[dict] = []
+    for row in rows:
+        is_valid = row.get("is_valid", 1)
+        has_smiles = bool((row.get("canonical_smiles") or row.get("raw_smiles") or "").strip())
+        if int(is_valid or 0) == 1 and has_smiles:
+            valid_rows.append(row)
+        else:
+            invalid_rows.append(row)
+    return valid_rows, invalid_rows
+
+
+def render_excluded_smiles_section(invalid_rows: list[dict]) -> str:
+    """Render an explicit Markdown section for excluded or invalid SMILES records."""
+    lines = ["## Excluded / Invalid SMILES", ""]
+    if not invalid_rows:
+        lines.append("_None — all evaluated records passed SMILES validation._")
+        return "\n".join(lines)
+
+    lines.extend([
+        "| compound_id | name | raw_smiles | validation_error | source |",
+        "| --- | --- | --- | --- | --- |",
+    ])
+    for row in invalid_rows:
+        cid = str(row.get("compound_id") or "")
+        name = str(row.get("name") or "")
+        raw_smiles = str(row.get("raw_smiles") or "")
+        err = str(row.get("validation_error") or "Invalid or unparseable SMILES")
+        src = str(row.get("source") or "")
+        lines.append(f"| {cid} | {name} | `{raw_smiles}` | {err} | {src} |")
+    return "\n".join(lines)
