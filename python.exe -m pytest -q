@@ -1,3 +1,0 @@
-[33m33c7e29[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Fix base.py indentation, add registry test, expand dataset
-[33md3f3697[m Separate invalid SMILES records into dedicated report section
-[33ma5e794a[m Add PubChem/ChEMBL connectors and Sources tab wiring
