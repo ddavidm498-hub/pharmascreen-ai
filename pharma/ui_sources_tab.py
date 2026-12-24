@@ -102,3 +102,26 @@ def render_sources_tab() -> None:
             st.session_state["external_source_records"] = []
             st.rerun()
 
+    render_sources_tab()
+    from pharma.ui_sources_tab import render_sources_tab
+
+tab_catalogue, tab_sources = st.tabs(["Compound Catalogue", "Sources (PubChem / ChEMBL)"])
+with tab_catalogue:
+    # existing search, dataframe, and profile inspector
+    ...
+with tab_sources:
+    render_sources_tab()
+    from pharma.ui_sources_tab import render_sources_tab
+
+tab_catalogue, tab_sources = st.tabs(["Compound Catalogue", "Sources (PubChem / ChEMBL)"])
+with tab_catalogue:
+    # existing search input, dataframe, and profile inspector
+    ...
+with tab_sources:
+    render_sources_tab()
+    @dataclass
+class SourceRecord:
+    compound_id: str
+    source: str
+    external_id: str
+    ...
