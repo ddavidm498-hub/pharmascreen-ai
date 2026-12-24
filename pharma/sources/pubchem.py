@@ -4,7 +4,7 @@ from .base import SourceRecord, utc_now_iso
 BASE = "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
 
 def fetch_pubchem_by_cid(cid: int, timeout: int = 20) -> SourceRecord:
-props = "Title,CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight,XLogP,TPSA"
+    props = "Title,CanonicalSMILES,IsomericSMILES,InChIKey,MolecularFormula,MolecularWeight,XLogP,TPSA"
 uri = f"{BASE}/compound/cid/{cid}/property/{props}/JSON"
 req = urllib.request.Request(uri, headers={"User-Agent": "PharmaScreenAI/1.0"})
 with urllib.request.urlopen(req, timeout=timeout) as resp:
