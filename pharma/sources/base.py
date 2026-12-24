@@ -11,7 +11,7 @@ def utc_now_iso() -> str:
 
 @dataclass
 class SourceRecord:
-    compound_id: str
+    compound_id: str = ""
     source: str
     external_id: str
     name: str = ""
