@@ -1,23 +1,52 @@
-﻿import json, urllib.parse, urllib.request
-from .base import SourceRecord, utc_now_iso
+from __future__ import annotations
 
-BASE = "https://www.ebi.ac.uk/chembl/api/data"
+import json
+import urllib.parse
+import urllib.request
+from typing import Any
 
-def fetch_chembl_molecule(chembl_id: str, timeout: int = 20) -> SourceRecord:
-cid = chembl_id.strip().upper()
-uri = f"{BASE}/molecule/{urllib.parse.quote(cid)}.json"
-req = urllib.request.Request(uri, headers={"Accept": "application/json", "User-Agent": "PharmaScreenAI/1.0"})
-with urllib.request.urlopen(req, timeout=timeout) as resp:
-    doc = json.loads(resp.read().decode("utf-8"))
-structs = doc.get("molecule_structures") or {}
-props = doc.get("molecule_properties") or {}
-return SourceRecord(
-    compound_id=cid,
-    name=doc.get("pref_name") or cid,
-    raw_smiles=structs.get("canonical_smiles"),
-    inchikey=structs.get("standard_inchi_key"),
-    source="chembl",
-    source_uri=uri,
-    retrieved_at=utc_now_iso(),
-    extra={"max_phase": doc.get("max_phase"), "mw_freebase": props.get("mw_freebase"), "alogp": props.get("alogp"), "psa": props.get("psa")},
-)
+from .base import SourceRecord
+
+CHEMBL_BASE = "https://www.ebi.ac.uk/chembl/api/data"
+
+
+def _get_json(url: str, timeout: float = 15.0) -> dict[str, Any]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "PharmaScreenAI/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_chembl_molecule(chembl_id: str, compound_id: str | None = None) -> SourceRecord:
+    cid = chembl_id.strip().upper()
+    url = f"{CHEMBL_BASE}/molecule/{urllib.parse.quote(cid)}.json"
+    data = _get_json(url)
+    structs = data.get("molecule_structures") or {}
+    smiles = structs.get("canonical_smiles")
+    inchi_key = structs.get("standard_inchi_key")
+    pref_name = data.get("pref_name") or ""
+    return SourceRecord(
+        compound_id=compound_id or f"CHEMBL-{cid}",
+        source="chembl",
+        external_id=cid,
+        name=pref_name,
+        canonical_smiles=smiles,
+        raw_smiles=smiles,
+        inchi_key=inchi_key,
+        is_valid=1 if smiles else 0,
+        validation_error=None if smiles else "Missing canonical_smiles from ChEMBL",
+        metadata=data,
+    )
+
+
+def search_chembl_by_name(query: str, limit: int = 5) -> list[dict[str, Any]]:
+    encoded = urllib.parse.quote(query.strip())
+    url = f"{CHEMBL_BASE}/molecule/search.json?q={encoded}&limit={int(limit)}"
+    payload = _get_json(url)
+    return list(payload.get("molecules") or [])
+
