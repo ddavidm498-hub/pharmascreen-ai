@@ -1,4 +1,4 @@
-﻿import json, time, urllib.parse, urllib.request
+import json, time, urllib.parse, urllib.request
 from .base import SourceRecord, utc_now_iso
 
 BASE = "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
@@ -28,5 +28,5 @@ def fetch_pubchem_by_name(name: str, timeout: int = 20) -> SourceRecord:
     uri = f"{BASE}/compound/name/{encoded}/cids/JSON"
     req = urllib.request.Request(uri, headers={"User-Agent": "PharmaScreenAI/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-    cids = json.loads(resp.read().decode("utf-8"))["IdentifierList"]["CID"]
-    return fetch_pubchem_by_cid(int(cids[0]), timeout=timeout)
+        cids = json.loads(resp.read().decode("utf-8"))["IdentifierList"]["CID"]
+        return fetch_pubchem_by_cid(int(cids[0]), timeout=timeout)
