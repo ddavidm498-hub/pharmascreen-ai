@@ -1,0 +1,10 @@
+﻿{
+  "project": "pharmascreen-ai",
+  "status": "baseline",
+  "sources": ["pubchem", "chembl"],
+  "staging_files": {
+    "external_catalogue": "data/external/external_catalogue.csv",
+    "endpoint_dataset": "data/raw/endpoint_dataset.csv"
+  },
+  "notes": "Initial baseline card created after wiring external lookup bridge."
+}
