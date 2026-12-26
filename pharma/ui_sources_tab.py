@@ -1,3 +1,5 @@
+_RENDER_SEQ = 0
+
 from __future__ import annotations
 
 import json
@@ -45,7 +47,7 @@ def render_sources_tab() -> None:
 
     with col_left:
         st.markdown("#### PubChem")
-        mode = st.radio("Lookup by", ["CID", "Name"], horizontal=True, key="sources_pubchem_mode")
+        mode = st.radio("Lookup by", ["CID", "Name"], horizontal=True, key=f"sources_pubchem_mode_{_run_tag}")
         if mode == "CID":
             cid_val = st.number_input("PubChem CID", min_value=1, value=2244, step=1, key="pubchem_cid")
             if st.button("Fetch PubChem CID", key="btn_pubchem_cid"):
