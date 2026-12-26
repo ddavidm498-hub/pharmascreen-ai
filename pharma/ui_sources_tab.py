@@ -38,6 +38,9 @@ def _records_to_frame(records: list[SourceRecord]) -> pd.DataFrame:
 
 
 def render_sources_tab() -> None:
+    global _RENDER_SEQ
+    _RENDER_SEQ = globals().get('_RENDER_SEQ', 0) + 1
+    _run_tag = _RENDER_SEQ
     st.subheader("External Source Lookup (PubChem & ChEMBL)")
     st.caption("Fetches records with provenance metadata and caches them locally without altering tracked repo files.")
 
