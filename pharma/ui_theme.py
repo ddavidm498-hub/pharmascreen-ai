@@ -1,4 +1,4 @@
-﻿import json
+import json
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -524,7 +524,7 @@ def apply_dna_background(motif_label: str = "NANCY") -> None:
                   ctx.beginPath();
                   ctx.moveTo(a.x, a.y);
                   ctx.lineTo(b.x, b.y);
-                  ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 125) * 0.14})`;
+                  ctx.strokeStyle = `rgba(56, 189, 248, ${{(1 - dist / 125) * 0.14}})`;
                   ctx.lineWidth = 1;
                   ctx.stroke();
                 }}
