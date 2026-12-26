@@ -1,4 +1,4 @@
-﻿import streamlit as st
+import streamlit as st
 from pharma.ui_sources_tab import render_sources_tab
 
 st.set_page_config(page_title="PharmaScreen AI", layout="wide")
@@ -10,4 +10,4 @@ with tab_rank:
     st.info("Ranking & Reports view — connect your existing ranking/export panel here.")
 
 with tab_sources:
-    render_sources_tab()
+    render_sources_tab("tab_sources")

@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from pharma.chemistry.descriptors import standardize_and_describe
 from pharma.ingestion.csv_loader import load_compound_csv
 

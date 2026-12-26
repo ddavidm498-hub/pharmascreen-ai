@@ -1,4 +1,4 @@
-﻿from pharma.ranking.scorer import RankingWeights, score_candidate
+from pharma.ranking.scorer import RankingWeights, score_candidate
 
 
 def test_invalid_compound_flagged_and_penalized():

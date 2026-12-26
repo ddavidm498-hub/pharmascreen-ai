@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import pandas as pd
@@ -45,7 +45,7 @@ def render_sources_tab() -> None:
 
     with col_left:
         st.markdown("#### PubChem")
-        mode = st.radio("Lookup by", ["CID", "Name"], horizontal=True, key="pubchem_mode")
+        mode = st.radio("Lookup by", ["CID", "Name"], horizontal=True, key="sources_pubchem_mode")
         if mode == "CID":
             cid_val = st.number_input("PubChem CID", min_value=1, value=2244, step=1, key="pubchem_cid")
             if st.button("Fetch PubChem CID", key="btn_pubchem_cid"):
@@ -119,9 +119,3 @@ with tab_catalogue:
     ...
 with tab_sources:
     render_sources_tab()
-    @dataclass
-class SourceRecord:
-    compound_id: str
-    source: str
-    external_id: str
-    ...
