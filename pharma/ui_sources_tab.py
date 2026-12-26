@@ -37,7 +37,7 @@ def _records_to_frame(records: list[SourceRecord]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def render_sources_tab() -> None:
+def render_sources_tab(tab_key: str = "sources", *args, **kwargs) -> None:
     global _RENDER_SEQ
     _RENDER_SEQ = globals().get('_RENDER_SEQ', 0) + 1
     _run_tag = _RENDER_SEQ
