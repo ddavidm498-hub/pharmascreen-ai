@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -106,3 +106,24 @@ def append_to_endpoint_dataset(
 
     merged.to_csv(dataset_path, index=False)
     return merged
+
+def validate_staging_frames(
+    external_path: Path = EXTERNAL_CACHE_PATH,
+    endpoint_path: Path = ENDPOINT_DATASET_PATH,
+) -> dict[str, dict[str, int | bool]]:
+    """Verify staged CSVs exist, parse cleanly, and contain non-empty SMILES."""
+    report: dict[str, dict[str, int | bool]] = {}
+    for name, path in (("external", external_path), ("endpoint", endpoint_path)):
+        if not path.exists():
+            report[name] = {"exists": False, "rows": 0, "cols": 0, "non_empty_smiles": 0}
+            continue
+        df = pd.read_csv(path, dtype=str).fillna("")
+        smiles_col = next((c for c in ("smiles", "canonical_smiles", "SMILES") if c in df.columns), None)
+        non_empty = int((df[smiles_col].str.strip() != "").sum()) if smiles_col else 0
+        report[name] = {
+            "exists": True,
+            "rows": int(len(df)),
+            "cols": int(len(df.columns)),
+            "non_empty_smiles": non_empty,
+        }
+    return report
