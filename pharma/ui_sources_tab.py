@@ -53,8 +53,8 @@ def render_sources_tab() -> None:
         st.markdown("#### PubChem")
         mode = st.radio("Lookup by", ["CID", "Name"], horizontal=True, key=f"sources_pubchem_mode_{_run_tag}")
         if mode == "CID":
-            cid_val = st.number_input("PubChem CID", min_value=1, value=2244, step=1, key="pubchem_cid")
-            if st.button("Fetch PubChem CID", key="btn_pubchem_cid"):
+            cid_val = st.number_input("PubChem CID", min_value=1, value=2244, step=1, key=f"pubchem_cid_{_run_tag}")
+            if st.button("Fetch PubChem CID", key=f"btn_pubchem_cid_{_run_tag}"):
                 try:
                     rec = fetch_pubchem_by_cid(int(cid_val))
                     records.append(rec)
@@ -62,8 +62,8 @@ def render_sources_tab() -> None:
                 except Exception as exc:
                     st.error(f"PubChem lookup failed: {exc}")
         else:
-            name_val = st.text_input("Compound name", value="aspirin", key="pubchem_name")
-            if st.button("Fetch PubChem Name", key="btn_pubchem_name"):
+            name_val = st.text_input("Compound name", value="aspirin", key=f"pubchem_name_{_run_tag}")
+            if st.button("Fetch PubChem Name", key=f"btn_pubchem_name_{_run_tag}"):
                 try:
                     rec = fetch_pubchem_by_name(name_val)
                     records.append(rec)
@@ -73,8 +73,8 @@ def render_sources_tab() -> None:
 
     with col_right:
         st.markdown("#### ChEMBL")
-        chembl_val = st.text_input("ChEMBL Molecule ID", value="CHEMBL25", key="chembl_id")
-        if st.button("Fetch ChEMBL ID", key="btn_chembl_id"):
+        chembl_val = st.text_input("ChEMBL Molecule ID", value="CHEMBL25", key=f"chembl_id_{_run_tag}")
+        if st.button("Fetch ChEMBL ID", key=f"btn_chembl_id_{_run_tag}"):
             try:
                 rec = fetch_chembl_molecule(chembl_val)
                 records.append(rec)
@@ -91,7 +91,7 @@ def render_sources_tab() -> None:
 
     action_col1, action_col2, action_col3 = st.columns(3)
     with action_col1:
-        if st.button("Save to data/cache", key="btn_cache_sources"):
+        if st.button("Save to data/cache", key=f"btn_cache_sources_{_run_tag}"):
             out_path = cache_records(records, cache_dir="data/cache", tag="streamlit_lookup")
             st.success(f"Cached to {out_path}")
     with action_col2:
@@ -101,10 +101,10 @@ def render_sources_tab() -> None:
             data=payload,
             file_name="external_sources_lookup.json",
             mime="application/json",
-            key="btn_dl_sources_json",
+            key=f"btn_dl_sources_json_{_run_tag}",
         )
     with action_col3:
-        if st.button("Clear Session Results", key="btn_clear_sources"):
+        if st.button("Clear Session Results", key=f"btn_clear_sources_{_run_tag}"):
             st.session_state["external_source_records"] = []
             st.rerun()
 
