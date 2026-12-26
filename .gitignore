@@ -12,3 +12,5 @@ models/*.pkl
 reports/
 
 data/cache/
+
+data/processed/*.csv
