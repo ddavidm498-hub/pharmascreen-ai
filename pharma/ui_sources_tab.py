@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 _RENDER_SEQ = 0
 
-from __future__ import annotations
 
 import json
 import pandas as pd
