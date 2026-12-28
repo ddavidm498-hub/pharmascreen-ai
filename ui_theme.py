@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import altair as alt
 import pandas as pd
@@ -63,6 +63,37 @@ def apply_biolab_theme() -> None:
             font-weight: 700 !important;
             border: none !important;
             border-radius: 10px !important;
+        }
+
+        /* Vega-Lite / Streamlit chart action menus & popovers */
+        .vega-embed summary,
+        [data-testid="stActionButton"] button,
+        [data-testid="stElementToolbar"] button,
+        div[data-baseweb="popover"] ul,
+        div[data-baseweb="popover"] li,
+        div[data-baseweb="popover"] [role="menu"],
+        div[data-baseweb="popover"] [role="menuitem"],
+        .vegawrapper .vega-actions,
+        .vega-actions a {
+            background: #0b1322 !important;
+            background-image: none !important;
+            color: #e6f1ff !important;
+            border-color: rgba(0, 245, 212, 0.35) !important;
+        }
+        .vega-embed summary svg,
+        [data-testid="stActionButton"] svg,
+        [data-testid="stElementToolbar"] svg,
+        div[data-baseweb="popover"] svg {
+            color: #00f5d4 !important;
+            fill: #00f5d4 !important;
+            stroke: #00f5d4 !important;
+        }
+        .vega-actions a:hover,
+        div[data-baseweb="popover"] [role="menuitem"]:hover,
+        [data-testid="stActionButton"] button:hover,
+        [data-testid="stElementToolbar"] button:hover {
+            background: rgba(0, 245, 212, 0.16) !important;
+            color: #ffffff !important;
         }
         </style>
         """,
