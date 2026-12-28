@@ -57,3 +57,33 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
             )
     else:
         st.info("Run scripts/enrich_endpoints.py to generate processed descriptors.")
+
+    # --- Phase 3 Baseline Readout ---
+    import json
+    st.divider()
+    st.subheader("Baseline Metrics & Model Card")
+    _metrics_path = Path("artifacts/baseline_metrics.json")
+    _card_path = Path("docs/model_card_baseline.json")
+
+    _metrics = json.loads(_metrics_path.read_text(encoding="utf-8-sig")) if _metrics_path.exists() else None
+    _card = json.loads(_card_path.read_text(encoding="utf-8-sig")) if _card_path.exists() else None
+
+    if _metrics:
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Valid Rows", _metrics.get("valid_rows", "—"))
+        c2.metric("Target", _metrics.get("target_column") or "none")
+        if "cv_r2_mean" in _metrics:
+            c3.metric("CV R²", f"{_metrics['cv_r2_mean']} ± {_metrics.get('cv_r2_std', 0)}")
+        elif "cv_accuracy_mean" in _metrics:
+            c3.metric("CV Acc", f"{_metrics['cv_accuracy_mean']} ± {_metrics.get('cv_accuracy_std', 0)}")
+        else:
+            c3.metric("Status", _metrics.get("status", "ready"))
+        with st.expander("baseline_metrics.json", expanded=False):
+            st.json(_metrics)
+    else:
+        st.caption("No artifacts/baseline_metrics.json yet — run scripts/fit_baseline_model.py.")
+
+    if _card:
+        with st.expander("model_card_baseline.json", expanded=False):
+            st.json(_card)
+
