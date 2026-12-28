@@ -207,7 +207,7 @@ with st.expander("Phase 4 — Batch Predictions", expanded=False):
             data=_pred_csv.read_bytes(),
             file_name="endpoint_dataset_predictions.csv",
             mime="text/csv",
-            key="phase4_download_csv",
+            key="phase4_download_csv_L210",
         )
         _smiles_col = next((c for c in ("chem_canonical_smiles", "smiles") if c in _pred_df.columns), None)
         if _smiles_col and "render_compound_profile" in globals():
