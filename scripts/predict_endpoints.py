@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import json
@@ -32,6 +32,7 @@ def main() -> None:
     parser.add_argument("--model", choices=["baseline", "candidate"], default="baseline")
     parser.add_argument("--input", type=Path, default=DESC_CSV)
     parser.add_argument("--output", type=Path, default=OUT_CSV)
+    parser.add_argument("--compare", action="store_true", help="Score with both baseline and candidate when available")
     args = parser.parse_args()
 
     model_path = MODEL_MAP[args.model]
@@ -84,6 +85,23 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
+    if args.compare and MODEL_MAP["candidate"].exists():
+        cand_bundle = joblib.load(MODEL_MAP["candidate"])
+        c_pipe, c_feats, c_mode, _ = _extract_estimator_and_features(cand_bundle)
+        if c_mode == "morgan_256":
+            from scripts.train_candidate_models import build_morgan_matrix
+            Xc = build_morgan_matrix(df, n_bits=256, radius=2)
+        else:
+            c_cols = list(c_feats) if c_feats else [
+                c for c in ("chem_mw", "chem_clogp", "chem_tpsa", "chem_hbd", "chem_hba", "chem_qed", "chem_morgan_bits_on")
+                if c in df.columns
+            ]
+            Xc = df[c_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+        if Xc is not None:
+            out_df["pred_candidate"] = c_pipe.predict(Xc)
+            if "pred_baseline" in out_df.columns:
+                out_df["pred_delta"] = out_df["pred_candidate"] - out_df["pred_baseline"]
+            out_df.to_csv(args.output, index=False)
     print(f"Scored {len(out_df)} rows using {args.model} -> {args.output} (card: {card_path})")
 
 

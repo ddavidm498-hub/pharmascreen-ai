@@ -149,6 +149,14 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
             f"Best: {_cmp.get('best_candidate') or _cmp.get('status', 'n/a')} | "
             f"Morgan FP: {_cmp.get('morgan_available', False)}"
         )
+
+        # --- Phase 4 Model Cards ---
+        for _card_name in ("model_card_baseline.json", "model_card_candidate.json"):
+            _cp = Path("docs") / _card_name
+            if _cp.exists():
+                with st.expander(_card_name, expanded=False):
+                    st.json(json.loads(_cp.read_text(encoding="utf-8-sig")))
+
         with st.expander("model_comparison.json", expanded=False):
             st.json(_cmp)
 
@@ -156,6 +164,36 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
 
 # --- Phase 4 Batch Predictions ---
 with st.expander("Phase 4 — Batch Predictions", expanded=False):
+
+    # --- Phase 4 Live Fetch & Re-Score ---
+    import subprocess, sys
+    with st.form("phase4_fetch_form"):
+        _cids = st.text_input("PubChem CIDs", value="2244,3672,5090,2519,4091")
+        _chembl_n = st.number_input("ChEMBL limit", min_value=0, max_value=50, value=10, step=5)
+        _run_fetch = st.form_submit_button("Fetch & Re-Score Batch")
+    if _run_fetch:
+        _env = dict(**__import__("os").environ, PYTHONPATH=str(Path.cwd()))
+        with st.spinner("Fetching PubChem/ChEMBL, enriching descriptors, and scoring..."):
+            _res = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/fetch_and_score.py",
+                    "--cids",
+                    _cids,
+                    "--chembl-limit",
+                    str(int(_chembl_n)),
+                ],
+                env=_env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        if _res.returncode == 0:
+            st.success(_res.stdout.strip() or "Batch updated and rescored.")
+            st.rerun()
+        else:
+            st.error(_res.stderr.strip() or "Fetch & score failed.")
+
     import json
     import joblib
     import pandas as pd
@@ -199,4 +237,4 @@ with st.expander("Phase 4 — Batch Predictions", expanded=False):
             _names = _feats if _feats and len(_feats) == len(_imp) else [f"f_{i}" for i in range(len(_imp))]
             _imp_df = pd.DataFrame({"feature": _names, "importance": _imp}).set_index("feature").sort_values("importance", ascending=False)
             st.subheader("Baseline Feature Importance")
-            st.bar_chart(_imp_df)
+            render_feature_importance_chart(_imp_df, title="Baseline Feature Importance")
