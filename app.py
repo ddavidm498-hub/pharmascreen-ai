@@ -4,11 +4,9 @@ st.markdown(
     """
     <style>
     /* pharmascreen-dark-tables */
-    [data-testid="stDataFrame"], [data-testid="stTable"], .stExpanderDetails {
-        background-color: rgba(12, 18, 28, 0.92) !important;
-        color: #e6edf3 !important;
-        border-radius: 10px;
-    }
+    [data-testid="stDataFrame"] { background: #0c121c !important; border-radius: 10px; }
+    [data-testid="stExpander"] details { background: rgba(12, 18, 28, 0.88) !important; color: #e6edf3 !important; }
+    [data-testid="stExpander"] summary { color: #f0f6fc !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -125,6 +123,54 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
         _est = _pipe.steps[-1][1] if hasattr(_pipe, "steps") else _pipe
         if hasattr(_est, "feature_importances_"):
             import pandas as pd
+            _imp = list(_est.feature_importances_)
+            _names = _feats if _feats and len(_feats) == len(_imp) else [f"f_{i}" for i in range(len(_imp))]
+            _imp_df = pd.DataFrame({"feature": _names, "importance": _imp}).set_index("feature").sort_values("importance", ascending=False)
+            st.subheader("Baseline Feature Importance")
+            st.bar_chart(_imp_df)
+
+
+# --- Phase 4 Batch Predictions ---
+with st.expander("Phase 4 — Batch Predictions", expanded=False):
+    import json
+    import joblib
+    import pandas as pd
+
+    _pred_csv = Path("data/processed/endpoint_dataset_predictions.csv")
+    if _pred_csv.exists():
+        _pred_df = pd.read_csv(_pred_csv)
+        st.dataframe(_pred_df, width="stretch")
+        st.download_button(
+            label="Download predictions CSV",
+            data=_pred_csv.read_bytes(),
+            file_name="endpoint_dataset_predictions.csv",
+            mime="text/csv",
+            key="phase4_download_csv",
+        )
+        _smiles_col = next((c for c in ("chem_canonical_smiles", "smiles") if c in _pred_df.columns), None)
+        if _smiles_col and "render_compound_profile" in globals():
+            _p_idx = st.selectbox(
+                "Inspect scored compound",
+                options=list(_pred_df.index),
+                format_func=lambda i: f"Row {i} | pred={_pred_df.loc[i, 'pred_baseline'] if 'pred_baseline' in _pred_df.columns else 'n/a'}",
+                key="phase4_row_select",
+            )
+            render_compound_profile(
+                str(_pred_df.loc[_p_idx, _smiles_col] or ""),
+                label=f"Scored Row {_p_idx}",
+                strip_salts=True,
+                key_prefix="phase4_row_profile",
+            )
+    else:
+        st.info("Run scripts/predict_endpoints.py to generate batch predictions.")
+
+    _model_file = Path("models/baseline_pipeline.joblib")
+    if _model_file.exists():
+        _bundle = joblib.load(_model_file)
+        _pipe = _bundle["pipeline"] if isinstance(_bundle, dict) and "pipeline" in _bundle else _bundle
+        _feats = _bundle.get("features") if isinstance(_bundle, dict) else None
+        _est = _pipe.steps[-1][1] if hasattr(_pipe, "steps") else _pipe
+        if hasattr(_est, "feature_importances_"):
             _imp = list(_est.feature_importances_)
             _names = _feats if _feats and len(_feats) == len(_imp) else [f"f_{i}" for i in range(len(_imp))]
             _imp_df = pd.DataFrame({"feature": _names, "importance": _imp}).set_index("feature").sort_values("importance", ascending=False)
