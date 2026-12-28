@@ -1,0 +1,87 @@
+﻿from __future__ import annotations
+
+import importlib
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+
+def test_phase4_scripts_exist() -> None:
+    scripts_dir = Path("scripts")
+    assert scripts_dir.exists()
+    present = {p.name for p in scripts_dir.glob("*.py")}
+    assert "predict_endpoints.py" in present
+
+
+def test_train_candidate_models_if_present(tmp_path: Path, monkeypatch) -> None:
+    if not Path("scripts/train_candidate_models.py").exists():
+        pytest.skip("scripts/train_candidate_models.py not present")
+
+    tcm = importlib.import_module("scripts.train_candidate_models")
+    csv_path = tmp_path / "endpoint_dataset_descriptors.csv"
+    pd.DataFrame(
+        {
+            "chem_is_valid": [True, True, True, True],
+            "chem_canonical_smiles": [
+                "CC(=O)Oc1ccccc1C(=O)O",
+                "CCO",
+                "c1ccccc1",
+                "CN1C=NC2=C1C(=O)N(C)C(=O)N2C",
+            ],
+            "chem_mw": [180.16, 46.07, 78.11, 194.19],
+            "chem_clogp": [1.31, -0.03, 1.69, -0.07],
+            "chem_tpsa": [63.6, 20.23, 0.0, 58.44],
+            "chem_hbd": [1, 1, 0, 0],
+            "chem_hba": [3, 1, 0, 6],
+            "chem_qed": [0.55, 0.41, 0.44, 0.73],
+            "chem_morgan_bits_on": [24, 6, 8, 28],
+        }
+    ).to_csv(csv_path, index=False)
+
+    out_report = tmp_path / "model_comparison.json"
+    out_best = tmp_path / "candidate_gb_pipeline.joblib"
+    monkeypatch.setattr(tcm, "DATA_PATH", csv_path)
+    monkeypatch.setattr(tcm, "OUT_REPORT", out_report)
+    monkeypatch.setattr(tcm, "OUT_BEST", out_best)
+    monkeypatch.setattr("sys.argv", ["train_candidate_models.py"])
+
+    tcm.main()
+    payload = json.loads(out_report.read_text(encoding="utf-8"))
+    assert payload["valid_rows"] == 4
+
+
+def test_fetch_and_score_if_present(monkeypatch) -> None:
+    if not Path("scripts/fetch_and_score.py").exists():
+        pytest.skip("scripts/fetch_and_score.py not present")
+
+    fas = importlib.import_module("scripts.fetch_and_score")
+
+    def fake_fetch(url: str) -> dict:
+        if "pubchem" in url:
+            return {
+                "PropertyTable": {
+                    "Properties": [
+                        {
+                            "CID": 2244,
+                            "Title": "Aspirin",
+                            "CanonicalSMILES": "CC(=O)Oc1ccccc1C(=O)O",
+                        }
+                    ]
+                }
+            }
+        return {
+            "molecules": [
+                {
+                    "molecule_chembl_id": "CHEMBL25",
+                    "pref_name": "ASPIRIN",
+                    "molecule_structures": {"canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O"},
+                }
+            ]
+        }
+
+    monkeypatch.setattr(fas, "_fetch_json", fake_fetch)
+    df = fas.fetch_slice([2244], chembl_limit=1)
+    assert set(df["source"]) == {"pubchem", "chembl"}
+    assert len(df) == 2
