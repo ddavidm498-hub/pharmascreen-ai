@@ -1,3 +1,4 @@
+from ui_theme import apply_biolab_theme, render_feature_importance_chart
 from pathlib import Path
 
 import streamlit as st
@@ -17,7 +18,8 @@ from pharma.ui_theme import apply_dna_background
 from pharma.ui_sources_tab import render_sources_tab
 from pharma.ui_compound_profile import render_compound_profile
 
-st.set_page_config(page_title="PharmaScreen AI", layout="wide")
+apply_biolab_theme()
+# st.set_page_config(page_title="PharmaScreen AI", layout="wide")
 apply_dna_background()
 st.title("PharmaScreen AI")
 
@@ -128,7 +130,7 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
             _names = _feats if _feats and len(_feats) == len(_imp) else [f"f_{i}" for i in range(len(_imp))]
             _imp_df = pd.DataFrame({"feature": _names, "importance": _imp}).set_index("feature").sort_values("importance", ascending=False)
             st.subheader("Baseline Feature Importance")
-            st.bar_chart(_imp_df)
+            render_feature_importance_chart(_imp_df, title="Baseline Feature Importance")
 
     # --- Phase 4 Candidate Model Comparison ---
     import json
