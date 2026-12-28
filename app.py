@@ -87,3 +87,31 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
         with st.expander("model_card_baseline.json", expanded=False):
             st.json(_card)
 
+
+
+    # --- Phase 4 Export & Feature Importance ---
+    import joblib
+    st.divider()
+    _pred_file = Path("data/processed/endpoint_dataset_predictions.csv")
+    if _pred_file.exists():
+        st.download_button(
+            label="Download predictions CSV",
+            data=_pred_file.read_bytes(),
+            file_name="endpoint_dataset_predictions.csv",
+            mime="text/csv",
+            key="phase4_download_csv",
+        )
+
+    _model_file = Path("models/baseline_pipeline.joblib")
+    if _model_file.exists():
+        _bundle = joblib.load(_model_file)
+        _pipe = _bundle["pipeline"] if isinstance(_bundle, dict) and "pipeline" in _bundle else _bundle
+        _feats = _bundle.get("features") if isinstance(_bundle, dict) else None
+        _est = _pipe.steps[-1][1] if hasattr(_pipe, "steps") else _pipe
+        if hasattr(_est, "feature_importances_"):
+            import pandas as pd
+            _imp = list(_est.feature_importances_)
+            _names = _feats if _feats and len(_feats) == len(_imp) else [f"f_{i}" for i in range(len(_imp))]
+            _imp_df = pd.DataFrame({"feature": _names, "importance": _imp}).set_index("feature").sort_values("importance", ascending=False)
+            st.subheader("Baseline Feature Importance")
+            st.bar_chart(_imp_df)
