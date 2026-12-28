@@ -1,10 +1,31 @@
 {
   "project": "pharmascreen-ai",
   "status": "baseline",
-  "sources": ["pubchem", "chembl"],
+  "sources": [
+    "pubchem",
+    "chembl"
+  ],
   "staging_files": {
     "external_catalogue": "data/external/external_catalogue.csv",
     "endpoint_dataset": "data/raw/endpoint_dataset.csv"
   },
-  "notes": "Initial baseline card created after wiring external lookup bridge."
+  "notes": "Initial baseline card created after wiring external lookup bridge.",
+  "baseline_metrics_sync": {
+    "valid_rows": 8,
+    "total_rows": 12,
+    "features": [
+      "chem_mw",
+      "chem_clogp",
+      "chem_tpsa",
+      "chem_hbd",
+      "chem_hba",
+      "chem_qed",
+      "chem_morgan_bits_on"
+    ],
+    "target_column": "label",
+    "labeled_rows": 8,
+    "task": "classification",
+    "cv_accuracy_mean": 0.875,
+    "cv_accuracy_std": 0.2165
+  }
 }
