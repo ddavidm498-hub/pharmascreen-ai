@@ -129,6 +129,27 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
             st.subheader("Baseline Feature Importance")
             st.bar_chart(_imp_df)
 
+    # --- Phase 4 Candidate Model Comparison ---
+    import json
+    _cmp_file = Path("artifacts/model_comparison.json")
+    if _cmp_file.exists():
+        st.divider()
+        st.subheader("Candidate Model Comparison")
+        _cmp = json.loads(_cmp_file.read_text(encoding="utf-8-sig"))
+        _cands = _cmp.get("candidates") or {}
+        if _cands:
+            import pandas as pd
+            _cmp_df = pd.DataFrame.from_dict(_cands, orient="index")
+            st.dataframe(_cmp_df, width="stretch")
+        st.caption(
+            f"Target: {_cmp.get('target_column') or 'none'} | "
+            f"Best: {_cmp.get('best_candidate') or _cmp.get('status', 'n/a')} | "
+            f"Morgan FP: {_cmp.get('morgan_available', False)}"
+        )
+        with st.expander("model_comparison.json", expanded=False):
+            st.json(_cmp)
+
+
 
 # --- Phase 4 Batch Predictions ---
 with st.expander("Phase 4 — Batch Predictions", expanded=False):
