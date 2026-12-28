@@ -33,3 +33,27 @@ with st.expander("Phase 2 — RDKit Compound Profile Inspector", expanded=False)
         strip_salts=True,
         key_prefix="phase2_inspector",
     )
+
+# --- Phase 3 Processed Endpoint Table ---
+with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
+    _proc_csv = Path("data/processed/endpoint_dataset_descriptors.csv")
+    if _proc_csv.exists():
+        import pandas as pd
+        _proc_df = pd.read_csv(_proc_csv)
+        st.dataframe(_proc_df, use_container_width=True)
+        _smiles_col = next((c for c in ("chem_canonical_smiles", "smiles") if c in _proc_df.columns), None)
+        if _smiles_col:
+            _idx = st.selectbox(
+                "Inspect processed row",
+                options=list(_proc_df.index),
+                format_func=lambda i: f"Row {i} | valid={_proc_df.loc[i, 'chem_is_valid'] if 'chem_is_valid' in _proc_df.columns else '?'} | {_proc_df.loc[i, 'chem_formula'] if 'chem_formula' in _proc_df.columns else ''}",
+                key="phase3_row_select",
+            )
+            render_compound_profile(
+                str(_proc_df.loc[_idx, _smiles_col] or ""),
+                label=f"Row {_idx}",
+                strip_salts=True,
+                key_prefix="phase3_row_profile",
+            )
+    else:
+        st.info("Run scripts/enrich_endpoints.py to generate processed descriptors.")
