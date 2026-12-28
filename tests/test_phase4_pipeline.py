@@ -4,8 +4,10 @@ import importlib
 import json
 from pathlib import Path
 
+import joblib
 import pandas as pd
 import pytest
+from sklearn.dummy import DummyRegressor
 
 
 def test_phase4_scripts_exist() -> None:
@@ -85,15 +87,6 @@ def test_fetch_and_score_if_present(monkeypatch) -> None:
     df = fas.fetch_slice([2244], chembl_limit=1)
     assert set(df["source"]) == {"pubchem", "chembl"}
     assert len(df) == 2
-from __future__ import annotations
-
-import importlib
-import json
-from pathlib import Path
-
-import joblib
-import pandas as pd
-from sklearn.dummy import DummyRegressor
 
 
 def test_predict_endpoints_compare_writes_delta(tmp_path: Path, monkeypatch) -> None:
@@ -122,11 +115,25 @@ def test_predict_endpoints_compare_writes_delta(tmp_path: Path, monkeypatch) -> 
     joblib.dump({"name": "dummy_cand", "mode": "descriptors", "pipeline": m_cand}, cand_model)
 
     out_csv = tmp_path / "endpoint_dataset_predictions.csv"
+    docs_dir = tmp_path / "docs"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(pred_mod, "MODEL_MAP", {"baseline": base_model, "candidate": cand_model})
     monkeypatch.setattr(pred_mod, "DESC_CSV", desc_csv)
     monkeypatch.setattr(pred_mod, "OUT_CSV", out_csv)
-    monkeypatch.setattr(pred_mod, "Path", lambda p="": Path(tmp_path / "docs" / Path(p).name) if str(p).startswith("docs/") else Path(p))
-    monkeypatch.setattr("sys.argv", ["predict_endpoints.py", "--model", "baseline", "--compare", "--input", str(desc_csv), "--output", str(out_csv)])
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "predict_endpoints.py",
+            "--model",
+            "baseline",
+            "--compare",
+            "--input",
+            str(desc_csv),
+            "--output",
+            str(out_csv),
+        ],
+    )
 
     pred_mod.main()
     scored = pd.read_csv(out_csv)
