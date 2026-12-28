@@ -95,6 +95,34 @@ def apply_biolab_theme() -> None:
             background: rgba(0, 245, 212, 0.16) !important;
             color: #ffffff !important;
         }
+        
+        /* pharmascreen-dark-alerts-and-canvas */
+        [data-testid="stAlert"],
+        [data-testid="stAlert"] > div,
+        div[role="alert"] {
+            background: linear-gradient(135deg, rgba(14, 24, 42, 0.96), rgba(24, 18, 44, 0.94)) !important;
+            color: #e6f6ff !important;
+            border: 1px solid rgba(0, 245, 212, 0.35) !important;
+            border-radius: 12px !important;
+        }
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] span,
+        div[role="alert"] p {
+            color: #e6f6ff !important;
+        }
+        [data-testid="stExpander"] [data-testid="stExpanderDetails"],
+        [data-testid="stExpander"] details > div {
+            background: rgba(9, 14, 25, 0.92) !important;
+            color: #eef6ff !important;
+        }
+        .vega-embed,
+        .vega-embed .chart-wrapper,
+        .vega-embed canvas,
+        .vega-embed svg {
+            background: #0b1322 !important;
+            background-color: #0b1322 !important;
+        }
+
         </style>
         """,
         unsafe_allow_html=True,
@@ -162,6 +190,6 @@ def render_feature_importance_chart(imp_df: pd.DataFrame, title: str = "Baseline
             height=340,
             background="transparent",
         )
-        .configure_view(strokeWidth=0)
+        .configure_view(strokeWidth=0, fill="#0b1322")
     )
     st.altair_chart(chart, use_container_width=True)
