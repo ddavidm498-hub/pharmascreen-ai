@@ -1,4 +1,19 @@
+
 import streamlit as st
+st.markdown(
+    """
+    <style>
+    /* pharmascreen-dark-tables */
+    [data-testid="stDataFrame"], [data-testid="stTable"], .stExpanderDetails {
+        background-color: rgba(12, 18, 28, 0.92) !important;
+        color: #e6edf3 !important;
+        border-radius: 10px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 from pharma.ui_theme import apply_dna_background
 from pharma.ui_sources_tab import render_sources_tab
 from pharma.ui_compound_profile import render_compound_profile
