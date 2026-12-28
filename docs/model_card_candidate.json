@@ -1,0 +1,10 @@
+{
+  "model_arg": "candidate",
+  "model_name": "gb_descriptors",
+  "mode": "descriptors",
+  "artifact": "models\\candidate_gb_pipeline.joblib",
+  "rows_scored": 43,
+  "prediction_column": "pred_candidate",
+  "pred_min": 0.0,
+  "pred_max": 1.0
+}
