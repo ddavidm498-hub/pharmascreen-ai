@@ -85,3 +85,50 @@ def test_fetch_and_score_if_present(monkeypatch) -> None:
     df = fas.fetch_slice([2244], chembl_limit=1)
     assert set(df["source"]) == {"pubchem", "chembl"}
     assert len(df) == 2
+from __future__ import annotations
+
+import importlib
+import json
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from sklearn.dummy import DummyRegressor
+
+
+def test_predict_endpoints_compare_writes_delta(tmp_path: Path, monkeypatch) -> None:
+    pred_mod = importlib.import_module("scripts.predict_endpoints")
+
+    desc_csv = tmp_path / "endpoint_dataset_descriptors.csv"
+    pd.DataFrame(
+        {
+            "chem_mw": [180.16, 194.19],
+            "chem_clogp": [1.31, -0.07],
+            "chem_tpsa": [63.6, 58.44],
+            "chem_hbd": [1, 0],
+            "chem_hba": [3, 6],
+            "chem_qed": [0.55, 0.73],
+            "chem_morgan_bits_on": [24, 28],
+        }
+    ).to_csv(desc_csv, index=False)
+
+    base_model = tmp_path / "baseline_pipeline.joblib"
+    cand_model = tmp_path / "candidate_gb_pipeline.joblib"
+
+    m_base = DummyRegressor(strategy="constant", constant=1.0).fit([[0]] * 2, [1.0, 1.0])
+    m_cand = DummyRegressor(strategy="constant", constant=2.5).fit([[0]] * 2, [2.5, 2.5])
+
+    joblib.dump({"name": "dummy_base", "mode": "descriptors", "pipeline": m_base}, base_model)
+    joblib.dump({"name": "dummy_cand", "mode": "descriptors", "pipeline": m_cand}, cand_model)
+
+    out_csv = tmp_path / "endpoint_dataset_predictions.csv"
+    monkeypatch.setattr(pred_mod, "MODEL_MAP", {"baseline": base_model, "candidate": cand_model})
+    monkeypatch.setattr(pred_mod, "DESC_CSV", desc_csv)
+    monkeypatch.setattr(pred_mod, "OUT_CSV", out_csv)
+    monkeypatch.setattr(pred_mod, "Path", lambda p="": Path(tmp_path / "docs" / Path(p).name) if str(p).startswith("docs/") else Path(p))
+    monkeypatch.setattr("sys.argv", ["predict_endpoints.py", "--model", "baseline", "--compare", "--input", str(desc_csv), "--output", str(out_csv)])
+
+    pred_mod.main()
+    scored = pd.read_csv(out_csv)
+    assert {"pred_baseline", "pred_candidate", "pred_delta"}.issubset(scored.columns)
+    assert (scored["pred_delta"] == 1.5).all()
