@@ -112,8 +112,11 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
     if _pred_file.exists():
 
         # --- Phase 4 Model Delta Chart ---
-        if "pred_delta" in _pred_df.columns:
-            import altair as alt
+        if "_pred_df" not in locals() or _pred_df is None:
+            _pred_path = Path("data/processed/endpoint_dataset_predictions.csv")
+            _pred_df = pd.read_csv(_pred_path) if _pred_path.exists() else None
+            if isinstance(_pred_df, pd.DataFrame) and "pred_delta" in _pred_df.columns:
+                import altair as alt
             _delta_df = _pred_df.reset_index().rename(columns={"index": "row"})
             _delta_df["row_label"] = _delta_df["compound_id"].astype(str) if "compound_id" in _delta_df.columns else _delta_df["row"].astype(str)
             _delta_chart = (
@@ -134,7 +137,7 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
             )
             st.altair_chart(_delta_chart, use_container_width=True)
 
-                st.download_button(
+            st.download_button(
             label="Download predictions CSV",
             data=_pred_file.read_bytes(),
             file_name="endpoint_dataset_predictions.csv",
