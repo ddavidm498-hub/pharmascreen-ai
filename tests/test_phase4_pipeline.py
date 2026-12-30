@@ -139,3 +139,20 @@ def test_predict_endpoints_compare_writes_delta(tmp_path: Path, monkeypatch) -> 
     scored = pd.read_csv(out_csv)
     assert {"pred_baseline", "pred_candidate", "pred_delta"}.issubset(scored.columns)
     assert (scored["pred_delta"] == 1.5).all()
+
+def test_attach_assay_labels_merges_on_compound_id(tmp_path: Path, monkeypatch) -> None:
+    import importlib
+    aal = importlib.import_module("scripts.attach_assay_labels")
+
+    raw_csv = tmp_path / "endpoint_dataset.csv"
+    labels_csv = tmp_path / "labels.csv"
+    pd.DataFrame({"compound_id": ["CHEMBL25", "CHEMBL99"], "smiles": ["CCO", "c1ccccc1"]}).to_csv(raw_csv, index=False)
+    pd.DataFrame({"compound_id": ["CHEMBL25"], "assay_pic50": [7.4]}).to_csv(labels_csv, index=False)
+
+    monkeypatch.setattr(aal, "RAW_CSV", raw_csv)
+    monkeypatch.setattr("sys.argv", ["attach_assay_labels.py", "--labels", str(labels_csv), "--target-col", "assay_pic50", "--key", "compound_id"])
+
+    aal.main()
+    merged = pd.read_csv(raw_csv)
+    assert merged.loc[merged["compound_id"] == "CHEMBL25", "assay_pic50"].iloc[0] == 7.4
+    assert pd.isna(merged.loc[merged["compound_id"] == "CHEMBL99", "assay_pic50"].iloc[0])
