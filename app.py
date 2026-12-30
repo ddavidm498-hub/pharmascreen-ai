@@ -113,8 +113,26 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
 
         # --- Phase 4 Model Delta Chart ---
         if "pred_delta" in _pred_df.columns:
-            st.caption("Model Disagreement (pred_candidate - pred_baseline)")
-            st.bar_chart(_pred_df["pred_delta"])
+            import altair as alt
+            _delta_df = _pred_df.reset_index().rename(columns={"index": "row"})
+            _delta_df["row_label"] = _delta_df["compound_id"].astype(str) if "compound_id" in _delta_df.columns else _delta_df["row"].astype(str)
+            _delta_chart = (
+                alt.Chart(_delta_df.head(40))
+                .mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5)
+                .encode(
+                    x=alt.X("row_label:N", sort=None, title="Compound", axis=alt.Axis(labelColor="#cbd5e1", labelAngle=-35)),
+                    y=alt.Y("pred_delta:Q", title="Delta (cand - base)", axis=alt.Axis(labelColor="#94a3b8", gridColor="rgba(148,163,184,0.14)")),
+                    color=alt.condition(
+                        alt.datum.pred_delta >= 0,
+                        alt.value("#00f5d4"),
+                        alt.value("#f43f5e"),
+                    ),
+                    tooltip=["row_label:N", alt.Tooltip("pred_delta:Q", format=".4f")],
+                )
+                .properties(height=240, background="transparent", title=alt.TitleParams("Model Disagreement (candidate - baseline)", color="#f8fafc", anchor="start"))
+                .configure_view(strokeWidth=0, fill="#0b1322")
+            )
+            st.altair_chart(_delta_chart, use_container_width=True)
 
                 st.download_button(
             label="Download predictions CSV",
