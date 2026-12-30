@@ -3,6 +3,26 @@ from pathlib import Path
 
 import streamlit as st
 import altair as alt
+
+def _sanitize_pred_df(df):
+    if df is None or getattr(df, "empty", True):
+        return df
+    out = df.copy()
+    smiles_cols = [c for c in out.columns if c == "smiles" or str(c).startswith("smiles.")]
+    if len(smiles_cols) > 1:
+        merged = out[smiles_cols[0]]
+        for col in smiles_cols[1:]:
+            merged = merged.combine_first(out[col])
+        out = out.drop(columns=smiles_cols)
+        out.insert(0, "smiles", merged)
+    drop_cols = [
+        c for c in out.columns
+        if str(c).startswith("Unnamed:") or str(c).startswith("extra_")
+    ]
+    if drop_cols:
+        out = out.drop(columns=drop_cols, errors="ignore")
+    return out
+
 st.markdown(
     """
     <style>
@@ -242,7 +262,7 @@ with st.expander("Phase 4 — Batch Predictions", expanded=False):
                     value=f"{_mean_val:.3f}" if pd.api.types.is_numeric_dtype(_pred_df[_col_name]) and _non_null else "n/a",
                 )
 
-                st.dataframe(_pred_df, width="stretch")
+                st.dataframe(_sanitize_pred_df(_pred_df), width="stretch")
         st.download_button(
             label="Download predictions CSV",
             data=_pred_csv.read_bytes(),
