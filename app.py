@@ -79,8 +79,6 @@ with st.expander("Phase 2 — RDKit Compound Profile Inspector", expanded=False)
 with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
     _proc_csv = Path("data/processed/endpoint_dataset_descriptors.csv")
     if _proc_csv.exists():
-        # --- Phase 4 Endpoint Predictions & Benchmarking ---
-        with st.expander("Phase 4 — Endpoint Predictions & Benchmarking", expanded=False):
             import pandas as pd
             _proc_df = pd.read_csv(_proc_csv)
             st.dataframe(_proc_df, use_container_width=True)
@@ -119,3 +117,18 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
             _imp_df = pd.DataFrame({"feature": _names, "importance": _imp}).set_index("feature").sort_values("importance", ascending=False)
             st.subheader("Baseline Feature Importance")
             render_feature_importance_chart(_imp_df, title="Baseline Feature Importance")
+
+# --- Phase 4 Endpoint Predictions & Benchmarking ---
+with st.expander("Phase 4 — Endpoint Predictions & Benchmarking", expanded=True):
+    import pandas as pd
+    _pred_candidates = [
+        Path("data/processed/predictions.csv"),
+        Path("outputs/predictions.csv"),
+        Path("reports/predictions.csv"),
+    ]
+    _pred_path = next((q for q in _pred_candidates if q.exists()), None)
+    if _pred_path is not None:
+        _p4_df = pd.read_csv(_pred_path)
+        st.dataframe(_p4_df.head(25), use_container_width=True)
+    else:
+        st.info("No predictions CSV found yet. Run scripts/predict_endpoints.py to populate Phase 4.")
