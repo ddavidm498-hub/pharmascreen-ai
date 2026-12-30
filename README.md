@@ -17,3 +17,10 @@ Modular Python research platform for compound ingestion, RDKit standardisation/d
 
 ## Disclaimer
 Educational and research-support prototype only. Outputs are hypothesis-generating and must not be used for clinical decisions or medication changes.
+## Phases 2?4 & Batch Scoring
+
+```powershell
+$env:PYTHONPATH = "."
+.\.venv\Scripts\python.exe .\scripts\predict_endpoints.py
+.\.venv\Scripts\pytest.exe -q
+```
