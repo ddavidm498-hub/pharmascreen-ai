@@ -119,6 +119,22 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
             render_feature_importance_chart(_imp_df, title="Baseline Feature Importance")
 
 # --- Phase 4 Endpoint Predictions & Benchmarking ---
+
+st.markdown(
+    """
+    <style>
+    /* pharmascreen-contrast-v1 */
+    [data-testid="stExpander"],
+    [data-testid="stDataFrame"],
+    [data-testid="stAlert"] {
+        background: rgba(9, 16, 28, 0.94) !important;
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 with st.expander("Phase 4 — Endpoint Predictions & Benchmarking", expanded=True):
     import json
     import pandas as pd
