@@ -120,6 +120,7 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
 
 # --- Phase 4 Endpoint Predictions & Benchmarking ---
 with st.expander("Phase 4 — Endpoint Predictions & Benchmarking", expanded=True):
+    import json
     import pandas as pd
     _pred_candidates = [
         Path("data/processed/endpoint_dataset_predictions.csv"),
@@ -130,6 +131,30 @@ with st.expander("Phase 4 — Endpoint Predictions & Benchmarking", expanded=Tru
     _pred_path = next((q for q in _pred_candidates if q.exists()), None)
     if _pred_path is not None:
         _p4_df = pd.read_csv(_pred_path)
-        st.dataframe(_p4_df.head(25), use_container_width=True)
+        _pred_cols = [c for c in _p4_df.columns if c.lower().startswith(('pred', 'score', 'prob')) or 'pred' in c.lower()]
+        _non_null_preds = int(_p4_df[_pred_cols].notna().any(axis=1).sum()) if _pred_cols else 0
+        _c1, _c2, _c3 = st.columns(3)
+        _c1.metric("Scored Rows", len(_p4_df))
+        _c2.metric("Rows w/ Predictions", f"{_non_null_preds}/{len(_p4_df)}")
+        _card_path = Path("docs/model_card_auto.json")
+        _c3.metric("Model Card", "Ready" if _card_path.exists() else "Missing")
+        _show_empty_cols = st.checkbox("Show all-null / None columns", value=False, key="phase4_show_null_cols")
+        _view_df = _p4_df if _show_empty_cols else _p4_df.dropna(axis=1, how="all")
+        st.dataframe(_view_df.head(25), use_container_width=True)
+        _smiles_col = next((c for c in ("chem_canonical_smiles", "smiles", "canonical_smiles") if c in _p4_df.columns), None)
+        if _smiles_col and "render_compound_profile" in globals():
+            _pred_col = next((c for c in ("pred_baseline", "prediction", "pred") if c in _p4_df.columns), (_pred_cols[0] if _pred_cols else None))
+            _p_idx = st.selectbox(
+            "Inspect scored compound",
+            options=list(_p4_df.index),
+            format_func=lambda i: f"Row {i} | {_pred_col}={_p4_df.at[i, _pred_col]}" if _pred_col else f"Row {i}",
+            key="phase4_row_select",
+            )
+            render_compound_profile(
+            str(_p4_df.loc[_p_idx, _smiles_col] or ""),
+            label=f"Scored Row {_p_idx}",
+            strip_salts=True,
+            key_prefix="phase4_row_profile",
+            )
     else:
         st.info("No predictions CSV found yet. Run scripts/predict_endpoints.py to populate Phase 4.")
