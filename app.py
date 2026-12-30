@@ -122,6 +122,7 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
 with st.expander("Phase 4 — Endpoint Predictions & Benchmarking", expanded=True):
     import pandas as pd
     _pred_candidates = [
+        Path("data/processed/endpoint_dataset_predictions.csv"),
         Path("data/processed/predictions.csv"),
         Path("outputs/predictions.csv"),
         Path("reports/predictions.csv"),
