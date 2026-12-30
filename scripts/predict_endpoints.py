@@ -39,7 +39,6 @@ def main() -> None:
         cmp_path = Path("artifacts/model_comparison.json")
         chosen = MODEL_MAP["baseline"]
         if cmp_path.exists():
-            import json
             cmp_data = json.loads(cmp_path.read_text(encoding="utf-8-sig"))
             best_art = cmp_data.get("best_artifact")
             if best_art and Path(best_art).exists():
