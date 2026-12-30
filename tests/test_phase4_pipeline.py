@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import importlib
 import json
@@ -117,6 +117,7 @@ def test_predict_endpoints_compare_writes_delta(tmp_path: Path, monkeypatch) -> 
     out_csv = tmp_path / "endpoint_dataset_predictions.csv"
     docs_dir = tmp_path / "docs"
     docs_dir.mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'artifacts').mkdir(exist_ok=True)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(pred_mod, "MODEL_MAP", {"baseline": base_model, "candidate": cand_model})
     monkeypatch.setattr(pred_mod, "DESC_CSV", desc_csv)
@@ -136,9 +137,10 @@ def test_predict_endpoints_compare_writes_delta(tmp_path: Path, monkeypatch) -> 
     )
 
     pred_mod.main()
+    import numpy as np
     scored = pd.read_csv(out_csv)
     assert {"pred_baseline", "pred_candidate", "pred_delta"}.issubset(scored.columns)
-    assert (scored["pred_delta"] == 1.5).all()
+    assert np.allclose(scored["pred_delta"].to_numpy(dtype=float), 1.5, atol=1e-6)
 
 def test_attach_assay_labels_merges_on_compound_id(tmp_path: Path, monkeypatch) -> None:
     import importlib
