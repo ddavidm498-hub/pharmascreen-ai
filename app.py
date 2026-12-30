@@ -3,6 +3,10 @@ from pathlib import Path
 
 import streamlit as st
 import altair as alt
+try:
+    import joblib
+except ImportError:  # pragma: no cover
+    joblib = None
 
 def _sanitize_pred_df(df):
     if df is None or getattr(df, "empty", True):
