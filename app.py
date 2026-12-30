@@ -79,31 +79,33 @@ with st.expander("Phase 2 — RDKit Compound Profile Inspector", expanded=False)
 with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
     _proc_csv = Path("data/processed/endpoint_dataset_descriptors.csv")
     if _proc_csv.exists():
-        import pandas as pd
-        _proc_df = pd.read_csv(_proc_csv)
-        st.dataframe(_proc_df, use_container_width=True)
-        _has_pred_df = "_pred_df" in locals() and isinstance(_pred_df, pd.DataFrame) and not _pred_df.empty
-        if _has_pred_df:
-            _smiles_col = next((c for c in ("chem_canonical_smiles", "smiles") if c in _pred_df.columns), None)
-            if _smiles_col and "render_compound_profile" in globals():
-                _pred_col = "pred_baseline" if "pred_baseline" in _pred_df.columns else None
-                def _fmt_row(i):
-                    val = _pred_df.at[i, _pred_col] if _pred_col else "n/a"
-                    return f"Row {i} | pred={val}"
-                _p_idx = st.selectbox(
-                    "Inspect scored compound",
-                    options=list(_pred_df.index),
-                    format_func=_fmt_row,
-                    key="phase4_row_select",
-                )
-                render_compound_profile(
-                    str(_pred_df.loc[_p_idx, _smiles_col] or ""),
-                    label=f"Scored Row {_p_idx}",
-                    strip_salts=True,
-                    key_prefix="phase4_row_profile",
-                )
-        else:
-            st.info("Run scripts/predict_endpoints.py to generate batch predictions.")
+        # --- Phase 4 Endpoint Predictions & Benchmarking ---
+        with st.expander("Phase 4 — Endpoint Predictions & Benchmarking", expanded=False):
+            import pandas as pd
+            _proc_df = pd.read_csv(_proc_csv)
+            st.dataframe(_proc_df, use_container_width=True)
+            _has_pred_df = "_pred_df" in locals() and isinstance(_pred_df, pd.DataFrame) and not _pred_df.empty
+            if _has_pred_df:
+                _smiles_col = next((c for c in ("chem_canonical_smiles", "smiles") if c in _pred_df.columns), None)
+                if _smiles_col and "render_compound_profile" in globals():
+                    _pred_col = "pred_baseline" if "pred_baseline" in _pred_df.columns else None
+                    def _fmt_row(i):
+                        val = _pred_df.at[i, _pred_col] if _pred_col else "n/a"
+                        return f"Row {i} | pred={val}"
+                    _p_idx = st.selectbox(
+                        "Inspect scored compound",
+                        options=list(_pred_df.index),
+                        format_func=_fmt_row,
+                        key="phase4_row_select",
+                    )
+                    render_compound_profile(
+                        str(_pred_df.loc[_p_idx, _smiles_col] or ""),
+                        label=f"Scored Row {_p_idx}",
+                        strip_salts=True,
+                        key_prefix="phase4_row_profile",
+                    )
+            else:
+                st.info("Run scripts/predict_endpoints.py to generate batch predictions.")
 
     _model_file = Path("models/baseline_pipeline.joblib")
     if _model_file.exists():
