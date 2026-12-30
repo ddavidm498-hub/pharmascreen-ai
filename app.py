@@ -2,6 +2,7 @@ from ui_theme import apply_biolab_theme, render_feature_importance_chart
 from pathlib import Path
 
 import streamlit as st
+import altair as alt
 st.markdown(
     """
     <style>
