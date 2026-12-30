@@ -50,3 +50,18 @@ def search_chembl_by_name(query: str, limit: int = 5) -> list[dict[str, Any]]:
     payload = _get_json(url)
     return list(payload.get("molecules") or [])
 
+def fetch_chembl_by_id(chembl_id: str) -> dict[str, object]:
+    """Fetch a single ChEMBL molecule record from /molecule/{id}.json."""
+    norm_id = (chembl_id or "").strip().upper()
+    if not norm_id:
+        raise ValueError("ChEMBL Molecule ID is required.")
+    if not norm_id.startswith("CHEMBL"):
+        norm_id = f"CHEMBL{norm_id}"
+    url = f"{CHEMBL_BASE}/molecule/{norm_id}.json"
+    payload = _get_json(url)
+    if not isinstance(payload, dict):
+        return {}
+    if "molecule_chembl_id" in payload:
+        return payload
+    mol = payload.get("molecule")
+    return dict(mol) if isinstance(mol, dict) else dict(payload)

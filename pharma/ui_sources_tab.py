@@ -1,4 +1,5 @@
 from __future__ import annotations
+from pharma.sources.chembl import fetch_chembl_by_id
 
 _RENDER_SEQ = 0
 
@@ -40,7 +41,10 @@ def _records_to_frame(records: list[SourceRecord]) -> pd.DataFrame:
 def render_sources_tab(tab_key: str = "sources", *args, **kwargs) -> None:
     global _RENDER_SEQ
     _RENDER_SEQ = globals().get('_RENDER_SEQ', 0) + 1
-    _run_tag = _RENDER_SEQ
+    # __dedupe_run_tag__
+    _mount_idx = st.session_state.get('_sources_mount_idx', 0)
+    st.session_state['_sources_mount_idx'] = _mount_idx + 1
+    _run_tag = f'sources_tab_{_mount_idx}'
     st.subheader("External Source Lookup (PubChem & ChEMBL)")
     st.caption("Fetches records with provenance metadata and caches them locally without altering tracked repo files.")
 
@@ -76,12 +80,19 @@ def render_sources_tab(tab_key: str = "sources", *args, **kwargs) -> None:
         chembl_val = st.text_input("ChEMBL Molecule ID", value="CHEMBL25", key=f"chembl_id_{_run_tag}")
         if st.button("Fetch ChEMBL ID", key=f"btn_chembl_id_{_run_tag}"):
             try:
-                rec = fetch_chembl_molecule(chembl_val)
-                records.append(rec)
-                st.success(f"Fetched {rec.compound_id} ({rec.name})")
+                rec = fetch_chembl_by_id(chembl_val)
             except Exception as exc:
-                st.error(f"ChEMBL lookup failed: {exc}")
-
+                st.warning(f"ChEMBL lookup failed: {exc}")
+                rec = None
+            if rec:
+                records = st.session_state.setdefault("external_source_records", [])
+                if not isinstance(records, list):
+                    records = list(records)
+                records.append(rec)
+                st.session_state["external_source_records"] = records
+                st.rerun()
+            else:
+                st.warning(f"No ChEMBL record returned for {chembl_val!r}.")
     if not records:
         st.info("No external records fetched yet in this session.")
         return
@@ -95,7 +106,7 @@ def render_sources_tab(tab_key: str = "sources", *args, **kwargs) -> None:
             out_path = cache_records(records, cache_dir="data/cache", tag="streamlit_lookup")
             st.success(f"Cached to {out_path}")
     with action_col2:
-        payload = json.dumps([r.to_dict() for r in records], indent=2)
+        payload = json.dumps([r.to_dict() if hasattr(r, "to_dict") else dict(r) for r in records], indent=2)
         st.download_button(
             "Download JSON",
             data=payload,
