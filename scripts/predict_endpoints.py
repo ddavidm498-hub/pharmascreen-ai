@@ -29,13 +29,24 @@ def _extract_estimator_and_features(bundle: object):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score batch descriptors with baseline or candidate model.")
-    parser.add_argument("--model", choices=["baseline", "candidate"], default="baseline")
+    parser.add_argument("--model", choices=["auto", "baseline", "candidate"], default="auto")
     parser.add_argument("--input", type=Path, default=DESC_CSV)
     parser.add_argument("--output", type=Path, default=OUT_CSV)
     parser.add_argument("--compare", action="store_true", help="Score with both baseline and candidate when available")
     args = parser.parse_args()
 
-    model_path = MODEL_MAP[args.model]
+    if args.model == "auto":
+        cmp_path = Path("artifacts/model_comparison.json")
+        chosen = MODEL_MAP["baseline"]
+        if cmp_path.exists():
+            import json
+            cmp_data = json.loads(cmp_path.read_text(encoding="utf-8-sig"))
+            best_art = cmp_data.get("best_artifact")
+            if best_art and Path(best_art).exists():
+                chosen = Path(best_art)
+        model_path = chosen
+    else:
+        model_path = MODEL_MAP[args.model]
     if not model_path.exists():
         raise FileNotFoundError(f"Model artifact not found: {model_path}")
     if not args.input.exists():
