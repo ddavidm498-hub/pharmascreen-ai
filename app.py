@@ -262,7 +262,12 @@ with st.expander("Phase 4 — Batch Predictions", expanded=False):
                     value=f"{_mean_val:.3f}" if pd.api.types.is_numeric_dtype(_pred_df[_col_name]) and _non_null else "n/a",
                 )
 
-                st.dataframe(_sanitize_pred_df(_pred_df), width="stretch")
+                # --- Phase 8 Sparse Legacy Column Toggle ---
+_show_legacy_cols = st.checkbox('Show sparse label/group columns', value=True, key='show_legacy_label_group')
+_display_df = _sanitize_pred_df(_pred_df)
+if not _show_legacy_cols and _display_df is not None:
+    _display_df = _display_df.drop(columns=[c for c in ('label', 'group') if c in _display_df.columns], errors='ignore')
+st.dataframe(_display_df, width="stretch")
         st.download_button(
             label="Download predictions CSV",
             data=_pred_csv.read_bytes(),
