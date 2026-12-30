@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import json
@@ -93,6 +93,12 @@ def main() -> None:
         OUT_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
         print("No target column found; wrote candidate report ->", OUT_REPORT)
         return
+
+
+    if target_col and target_col in desc_cols:
+        print(f"WARNING: target '{target_col}' is inside descriptor features; dropping from X_desc to avoid leakage.")
+        desc_cols = [c for c in desc_cols if c != target_col]
+        X_desc = valid[desc_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0) if desc_cols else None
 
     labeled = valid.dropna(subset=[target_col]).copy()
     if len(labeled) < 4:

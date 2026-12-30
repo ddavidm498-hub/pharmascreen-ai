@@ -110,7 +110,13 @@ with st.expander("Phase 3 — Processed Endpoint Descriptors", expanded=False):
     st.divider()
     _pred_file = Path("data/processed/endpoint_dataset_predictions.csv")
     if _pred_file.exists():
-        st.download_button(
+
+        # --- Phase 4 Model Delta Chart ---
+        if "pred_delta" in _pred_df.columns:
+            st.caption("Model Disagreement (pred_candidate - pred_baseline)")
+            st.bar_chart(_pred_df["pred_delta"])
+
+                st.download_button(
             label="Download predictions CSV",
             data=_pred_file.read_bytes(),
             file_name="endpoint_dataset_predictions.csv",
