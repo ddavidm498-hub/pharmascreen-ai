@@ -225,7 +225,20 @@ with st.expander("Phase 4 — Batch Predictions", expanded=False):
     _pred_csv = Path("data/processed/endpoint_dataset_predictions.csv")
     if _pred_csv.exists():
         _pred_df = pd.read_csv(_pred_csv)
-        st.dataframe(_pred_df, width="stretch")
+
+        # --- Phase 4 Assay Coverage Strip ---
+        _assay_cols = [c for c in ("assay_pic50", "assay_active", "pred_baseline", "pred_candidate", "pred_delta") if c in _pred_df.columns]
+        if _assay_cols:
+            _m_cols = st.columns(len(_assay_cols))
+            for _col_ui, _col_name in zip(_m_cols, _assay_cols):
+                _non_null = int(_pred_df[_col_name].notna().sum())
+                _mean_val = _pred_df[_col_name].mean()
+                _col_ui.metric(
+                    label=f"{_col_name} (n={_non_null})",
+                    value=f"{_mean_val:.3f}" if pd.api.types.is_numeric_dtype(_pred_df[_col_name]) and _non_null else "n/a",
+                )
+
+                st.dataframe(_pred_df, width="stretch")
         st.download_button(
             label="Download predictions CSV",
             data=_pred_csv.read_bytes(),

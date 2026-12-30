@@ -1,0 +1,10 @@
+{
+  "model_arg": "auto",
+  "model_name": "candidate",
+  "mode": "descriptors",
+  "artifact": "models\\baseline_pipeline.joblib",
+  "rows_scored": 43,
+  "prediction_column": "pred_auto",
+  "pred_min": 0.0,
+  "pred_max": 1.0
+}
