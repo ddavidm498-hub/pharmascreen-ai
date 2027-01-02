@@ -20,7 +20,7 @@ from pharma.sources import (
 def _records_to_frame(records: list[SourceRecord]) -> pd.DataFrame:
     rows = []
     for r in records:
-        extra = r.extra or {}
+        extra = getattr(r, 'extra', None) or getattr(r, 'metadata', None) or (r.get('metadata') or r.get('extra') if isinstance(r, dict) else {}) or {}
         rows.append(
             {
                 "compound_id": r.compound_id,
